@@ -502,3 +502,328 @@ func TestParseFormFactor(t *testing.T) {
 		}
 	}
 }
+
+// ============================================
+// Storage Collection Tests
+// ============================================
+
+func TestCollectStorageIntegration(t *testing.T) {
+	collector, err := NewCollector()
+	if err != nil {
+		t.Fatalf("NewCollector() error = %v", err)
+	}
+
+	storage, err := collector.CollectStorage()
+	if err != nil {
+		t.Fatalf("CollectStorage() error = %v", err)
+	}
+
+	t.Logf("Storage: %d disks found", len(storage.Disks))
+
+	for _, disk := range storage.Disks {
+		t.Logf("  Disk: Name=%s, Model=%s, Type=%s, Capacity=%s, Serial=%+v, SmartStatus=%+v",
+			disk.Name, disk.Model, disk.Type, disk.CapacityHuman, disk.SerialNumber, disk.SmartStatus)
+
+		// Verify fields have valid statuses
+		if disk.SerialNumber.Status == "" {
+			t.Errorf("Disk %s SerialNumber has empty status", disk.Name)
+		}
+		if disk.SmartStatus.Status == "" {
+			t.Errorf("Disk %s SmartStatus has empty status", disk.Name)
+		}
+		if disk.PowerOnHours.Status == "" {
+			t.Errorf("Disk %s PowerOnHours has empty status", disk.Name)
+		}
+	}
+}
+
+func TestNVMeByNamePrefix(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantNVMe bool
+	}{
+		{"nvme0n1", true},
+		{"nvme1", true},
+		{"nvme0", true},
+		{"nvme0n1p1", true},
+		{"sda", false},
+		{"sdb", false},
+		{"mmcblk0", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := isNVMeDisk(tt.name)
+			if got != tt.wantNVMe {
+				t.Errorf("isNVMeDisk(%q) = %v, want %v", tt.name, got, tt.wantNVMe)
+			}
+		})
+	}
+}
+
+func TestParseSmartctlJSON(t *testing.T) {
+	tests := []struct {
+		name          string
+		json          string
+		wantSmartOK   bool
+		wantHours     uint64
+		wantTemp      float64
+	}{
+		{
+			name:          "healthy nvme",
+			json:          `{"smart_status":{"passed":true},"power_on_time":{"hours":12345},"temperature":{"current":42}}`,
+			wantSmartOK:   true,
+			wantHours:     12345,
+			wantTemp:      42.0,
+		},
+		{
+			name:          "degraded",
+			json:          `{"smart_status":{"passed":false,"value":"Failed"},"power_on_time":{"hours":50000},"temperature":{"current":65}}`,
+			wantSmartOK:   false,
+			wantHours:     50000,
+			wantTemp:      65.0,
+		},
+		{
+			name:          "malformed json",
+			json:          `{invalid}`,
+			wantSmartOK:   false,
+			wantHours:     0,
+			wantTemp:      0.0,
+		},
+		{
+			name:          "empty json",
+			json:          `{}`,
+			wantSmartOK:   false,
+			wantHours:     0,
+			wantTemp:      0.0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status, hours, temp := parseSmartctlOutputTest(tt.json)
+			isOK := status.Value == "OK"
+			if isOK != tt.wantSmartOK {
+				t.Errorf("SmartStatus = %q (ok=%v), want ok=%v", status.Value, isOK, tt.wantSmartOK)
+			}
+			if hours.Value != tt.wantHours {
+				t.Errorf("PowerOnHours = %d, want %d", hours.Value, tt.wantHours)
+			}
+			if temp.Value != tt.wantTemp {
+				t.Errorf("Temperature = %f, want %f", temp.Value, tt.wantTemp)
+			}
+		})
+	}
+}
+
+// parseSmartctlOutputTest calls the unexported parseSmartctlOutput method.
+func parseSmartctlOutputTest(json string) (model.Field[string], model.Field[uint64], model.Field[float64]) {
+	collector := &LinuxCollector{}
+	return collector.parseSmartctlOutput(json)
+}
+
+func TestIsRotational(t *testing.T) {
+	// Test on real system - should work on most Linux systems
+	isRot, err := isBlockRotational("sda")
+	if err != nil {
+		t.Logf("isBlockRotational(sda) error (may be root-only): %v", err)
+		return
+	}
+	t.Logf("sda is rotational: %v", isRot)
+}
+
+func TestControllerFromType(t *testing.T) {
+	tests := []struct {
+		stype   model.StorageType
+		want    string
+	}{
+		{model.StorageNVMe, "NVMe"},
+		{model.StorageSSD, "SATA"},
+		{model.StorageHDD, "SATA"},
+		{model.StorageUnknown, "Unknown"},
+	}
+
+	for _, tt := range tests {
+		t.Run(string(tt.stype), func(t *testing.T) {
+			got := controllerFromType(tt.stype)
+			if got != tt.want {
+				t.Errorf("controllerFromType(%v) = %q, want %q", tt.stype, got, tt.want)
+			}
+		})
+	}
+}
+
+// ============================================
+// GPU Collection Tests
+// ============================================
+
+func TestCollectGPUIntegration(t *testing.T) {
+	collector, err := NewCollector()
+	if err != nil {
+		t.Fatalf("NewCollector() error = %v", err)
+	}
+
+	gpu, err := collector.CollectGPU()
+	if err != nil {
+		t.Fatalf("CollectGPU() error = %v", err)
+	}
+
+	t.Logf("GPU: %d cards found", len(gpu.Cards))
+
+	for _, card := range gpu.Cards {
+		t.Logf("  Card: Vendor=%s, Model=%s, Type=%s, VRAM=%+v, VRAMHuman=%s",
+			card.Vendor, card.Model, card.Type, card.VRAM, card.VRAMHuman)
+
+		// Verify type is valid
+		switch card.Type {
+		case model.GPUIntegrated, model.GPUDedicated, model.GPUTypeUnknown:
+			// valid
+		default:
+			t.Errorf("Card %s has invalid type %v", card.Model, card.Type)
+		}
+	}
+
+	t.Logf("Display: Resolution=%+v, RefreshRate=%+v, PanelType=%+v",
+		gpu.Display.Resolution, gpu.Display.RefreshRate, gpu.Display.PanelType)
+}
+
+func TestDetectGPUType(t *testing.T) {
+	collector := &LinuxCollector{}
+
+	tests := []struct {
+		vendor   string
+		model    string
+		wantType model.GPUType
+	}{
+		{"Intel Corporation", "UHD Graphics 620", model.GPUIntegrated},
+		{"Intel Corporation", "Iris Xe Graphics", model.GPUIntegrated},
+		{"Intel Corporation", "Arc A770", model.GPUDedicated},
+		{"NVIDIA Corporation", "GeForce RTX 3080", model.GPUDedicated},
+		{"NVIDIA", "GeForce GTX 1660", model.GPUDedicated},
+		{"AMD", "Radeon RX 6700 XT", model.GPUDedicated},
+		{"AMD", "Radeon Graphics", model.GPUIntegrated},
+		{"Advanced Micro Devices, Inc.", "Vega 10", model.GPUIntegrated},
+		{"Unknown Vendor", "Some GPU", model.GPUTypeUnknown},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.vendor+"-"+tt.model, func(t *testing.T) {
+			got := collector.detectGPUType(tt.vendor, tt.model)
+			if got != tt.wantType {
+				t.Errorf("detectGPUType(%q, %q) = %v, want %v", tt.vendor, tt.model, got, tt.wantType)
+			}
+		})
+	}
+}
+
+func TestDetectPanelType(t *testing.T) {
+	collector := &LinuxCollector{}
+
+	tests := []struct {
+		output   string
+		wantVal  string
+		wantStat model.AvailabilityStatus
+	}{
+		{"eDP-1", "LCD", model.Available},
+		{"eDP-2", "LCD", model.Available},
+		{"HDMI-A-1", "", model.Unavailable},
+		{"DP-1", "", model.Unavailable},
+		{"VGA-1", "", model.Unavailable},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.output, func(t *testing.T) {
+			got := collector.detectPanelType(tt.output)
+			if got.Value != tt.wantVal {
+				t.Errorf("detectPanelType(%q).Value = %q, want %q", tt.output, got.Value, tt.wantVal)
+			}
+			if got.Status != tt.wantStat {
+				t.Errorf("detectPanelType(%q).Status = %v, want %v", tt.output, got.Status, tt.wantStat)
+			}
+		})
+	}
+}
+
+func TestFormatResolution(t *testing.T) {
+	tests := []struct {
+		w, h     int
+		want     string
+	}{
+		{1920, 1080, "1920x1080"},
+		{3840, 2160, "3840x2160"},
+		{1366, 768, "1366x768"},
+	}
+
+	for _, tt := range tests {
+		got := formatResolution(tt.w, tt.h)
+		if got != tt.want {
+			t.Errorf("formatResolution(%d, %d) = %q, want %q", tt.w, tt.h, got, tt.want)
+		}
+	}
+}
+
+func TestParseModeString(t *testing.T) {
+	tests := []struct {
+		mode     string
+		wantW    int
+		wantH    int
+		wantRate uint32
+	}{
+		{"1920x1080_60", 1920, 1080, 60},
+		{"1920x1080", 1920, 1080, 0},
+		{"3840x2160_144", 3840, 2160, 144},
+	}
+
+	for _, tt := range tests {
+		w, h, rate := parseModeString(tt.mode)
+		if w != tt.wantW {
+			t.Errorf("parseModeString(%q) width = %d, want %d", tt.mode, w, tt.wantW)
+		}
+		if h != tt.wantH {
+			t.Errorf("parseModeString(%q) height = %d, want %d", tt.mode, h, tt.wantH)
+		}
+		if rate != tt.wantRate {
+			t.Errorf("parseModeString(%q) rate = %d, want %d", tt.mode, rate, tt.wantRate)
+		}
+	}
+}
+
+func TestDisplayHeadlessDetection(t *testing.T) {
+	// Save original env vars
+	origDisplay := os.Getenv("DISPLAY")
+	origWayland := os.Getenv("WAYLAND_DISPLAY")
+	defer func() {
+		os.Setenv("DISPLAY", origDisplay)
+		os.Setenv("WAYLAND_DISPLAY", origWayland)
+	}()
+
+	// Test headless (no DISPLAY, no WAYLAND_DISPLAY)
+	os.Unsetenv("DISPLAY")
+	os.Unsetenv("WAYLAND_DISPLAY")
+
+	collector := &LinuxCollector{}
+	display := collector.collectDisplay()
+
+	if display.Resolution.Status != model.Unavailable {
+		t.Errorf("Expected Resolution.Status = Unavailable in headless mode, got %v", display.Resolution.Status)
+	}
+}
+
+func TestIsSmartctlAvailable(t *testing.T) {
+	collector := &LinuxCollector{}
+
+	// With empty path, should return false
+	collector.options.SmartctlPath = ""
+	if collector.isSmartctlAvailable() {
+		t.Error("isSmartctlAvailable() = true with empty path, want false")
+	}
+}
+
+func TestIsXrandrAvailable(t *testing.T) {
+	collector := &LinuxCollector{}
+
+	// With empty path, uses LookPath
+	collector.options.XrandrPath = ""
+	// This will depend on whether xrandr is in PATH - just verify it doesn't panic
+	collector.isXrandrAvailable()
+}
