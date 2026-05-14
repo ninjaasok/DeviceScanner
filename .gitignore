@@ -1,0 +1,6 @@
+devicescanner
+*.exe
+/dist/
+.idea/
+.vscode/
+*.swp
