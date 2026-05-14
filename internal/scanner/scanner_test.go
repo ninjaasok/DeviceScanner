@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/user/devicescanner/internal/hal"
 	"github.com/user/devicescanner/internal/model"
 )
 
