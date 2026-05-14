@@ -147,16 +147,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GPU-04 | Phase 1 | Pending |
 | GPU-05 | Phase 1 | Pending |
 | GPU-06 | Phase 1 | Pending |
-| CLI-01 | Phase 1 | Pending |
-| CLI-02 | Phase 1 | Pending |
-| CLI-03 | Phase 1 | Pending |
-| GUI-01 | Phase 1 | Pending |
-| GUI-02 | Phase 1 | Pending |
-| GUI-03 | Phase 1 | Pending |
-| GUI-04 | Phase 1 | Pending |
-| GUI-05 | Phase 1 | Pending |
-| GUI-06 | Phase 1 | Pending |
-| GUI-07 | Phase 1 | Pending |
+| CLI-01 | Phase 3 | Pending |
+| CLI-02 | Phase 3 | Pending |
+| CLI-03 | Phase 3 | Pending |
+| GUI-01 | Phase 4 | Pending |
+| GUI-02 | Phase 4 | Pending |
+| GUI-03 | Phase 4 | Pending |
+| GUI-04 | Phase 4 | Pending |
+| GUI-05 | Phase 4 | Pending |
+| GUI-06 | Phase 4 | Pending |
+| GUI-07 | Phase 4 | Pending |
 | ARCH-01 | Phase 1 | Pending |
 | ARCH-02 | Phase 1 | Pending |
 | ARCH-03 | Phase 1 | Pending |
@@ -169,4 +169,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-14*
-*Last updated: 2026-05-14 after research completion*
+*Last updated: 2026-05-14 after roadmap creation*
