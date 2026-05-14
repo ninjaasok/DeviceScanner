@@ -45,9 +45,9 @@ Plans:
 
 Plans:
 - [ ] 02-01: Implement CollectSystem() — manufacturer, model, SKU, serial, OS via ghw + dmidecode fallback
-- [ ] 02-02: Implement CollectCPU() — name, architecture, cores/threads, clock speeds
-- [ ] 02-03: Implement CollectMemory() — capacity, type, speed, slots via ghw + dmidecode fallback for DIMM details
-- [ ] 02-04: Implement CollectStorage() and CollectGPU() — block storage via ghw, S.M.A.R.T. via smartctl, GPU/VRAM via ghw + /sys
+- [ ] 02-02: Implement CollectCPU() and CollectMemory() — CPU details via ghw + /sys fallback; RAM via ghw + dmidecode for DIMM details
+- [ ] 02-03: Implement CollectStorage() and CollectGPU() — block storage via ghw, S.M.A.R.T. via smartctl, GPU/VRAM via ghw + /sys; display via xrandr
+- [ ] 02-04: Wire LinuxCollector to Scanner Service and Entry Point — Scanner service, CLI formatter, end-to-end scan
 
 ### Phase 3: CLI Presenter & JSON Serializer
 **Goal**: `devicescanner --cli` outputs full hardware scan in readable terminal format; JSON export available

@@ -5,16 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-05-14)
 
 **Core value:** Accurately collect and present hardware specs — especially serial number — so refurbishers can list machines, look up warranty/service info, and make informed resale decisions.
-**Current focus:** Phase 1 complete — ready for Phase 2
+**Current focus:** Phase 2 ready to execute
 
 ## Current Position
 
-Phase: 1 of 5 (Domain Models & HAL Foundation) — COMPLETE
-Plan: 3 of 3 in current phase
-Status: Ready to plan next phase
-Last activity: 2026-05-14 — Phase 1 complete (models, HAL interface, project structure)
-
-Progress: [██████████] 100%
+Phase: 2 of 5 (Linux HAL Implementation)
+Plan: 0 of 4 in current phase
+Status: Planned
+Last activity: 2026-05-14 — Phase 2 planned
 
 ## Performance Metrics
 
