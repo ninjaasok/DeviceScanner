@@ -4,9 +4,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 
+	"github.com/user/devicescanner/internal/cli"
 	"github.com/user/devicescanner/internal/hal"
+	"github.com/user/devicescanner/internal/hal/linux"
 	"github.com/user/devicescanner/internal/model"
+	"github.com/user/devicescanner/internal/scanner"
 )
 
 const Version = "0.1.0-dev"
@@ -22,14 +26,52 @@ func main() {
 		os.Exit(0)
 	}
 
-	_ = model.SystemReport{}
-	_ = hal.HardwareCollector(nil)
-
 	if *cliMode {
-		fmt.Println("CLI mode: scanning not yet implemented")
-		os.Exit(0)
+		runCLI(jsonMode)
+		return
 	}
 
 	fmt.Println("GUI mode: not yet implemented")
 	os.Exit(0)
 }
+
+func runCLI(jsonOutput bool) {
+	// Get the appropriate hardware collector for this platform
+	collector, err := getCollector()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: failed to initialize hardware collector: %v\n", err)
+		os.Exit(1)
+	}
+
+	// Create scanner and perform scan
+	s := scanner.New(collector)
+
+	if jsonOutput {
+		data := s.ScanJSON()
+		if data == nil {
+			fmt.Fprintf(os.Stderr, "Error: failed to generate scan report\n")
+			os.Exit(1)
+		}
+		fmt.Println(string(data))
+	} else {
+		report := s.Scan()
+		cli.Present(report)
+
+		// If there were scan errors and we're not running as root, hint at sudo
+		if len(report.ScanErrors) > 0 && os.Getuid() != 0 {
+			fmt.Println()
+		}
+	}
+}
+
+func getCollector() (hal.HardwareCollector, error) {
+	switch runtime.GOOS {
+	case "linux":
+		return linux.NewCollector()
+	default:
+		return nil, fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+	}
+}
+
+// Verify required types are used
+var _ = model.SystemReport{}
