@@ -9,12 +9,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### System Info
 
-- [ ] **SYS-01**: User can view Manufacturer name (e.g., HP, Lenovo, ASUS)
-- [ ] **SYS-02**: User can view Model Name (e.g., ThinkPad X1 Carbon Gen 9)
-- [ ] **SYS-03**: User can view Product Number/SKU
-- [ ] **SYS-04**: User can view Serial Number (critical for warranty lookups)
-- [ ] **SYS-05**: User can view Operating System (name and version)
-- [ ] **SYS-06**: Serial number is displayed prominently and is easy to copy
+- [x] **SYS-01**: User can view Manufacturer name (e.g., HP, Lenovo, ASUS)
+- [x] **SYS-02**: User can view Model Name (e.g., ThinkPad X1 Carbon Gen 9)
+- [x] **SYS-03**: User can view Product Number/SKU
+- [x] **SYS-04**: User can view Serial Number (critical for warranty lookups)
+- [x] **SYS-05**: User can view Operating System (name and version)
+- [x] **SYS-06**: Serial number is displayed prominently and is easy to copy
 
 ### Processor (CPU)
 
@@ -120,12 +120,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SYS-01 | Phase 1 | Pending |
-| SYS-02 | Phase 1 | Pending |
-| SYS-03 | Phase 1 | Pending |
-| SYS-04 | Phase 1 | Pending |
-| SYS-05 | Phase 1 | Pending |
-| SYS-06 | Phase 1 | Pending |
+| SYS-01 | Phase 2 | ✓ Complete |
+| SYS-02 | Phase 2 | ✓ Complete |
+| SYS-03 | Phase 2 | ✓ Complete |
+| SYS-04 | Phase 2 | ✓ Complete |
+| SYS-05 | Phase 2 | ✓ Complete |
+| SYS-06 | Phase 2 | ✓ Complete |
 | CPU-01 | Phase 1 | Pending |
 | CPU-02 | Phase 1 | Pending |
 | CPU-03 | Phase 1 | Pending |

@@ -44,7 +44,7 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 02-01: Implement CollectSystem() — manufacturer, model, SKU, serial, OS via ghw + dmidecode fallback
+- [x] 02-01: Implement CollectSystem() — manufacturer, model, SKU, serial, OS via ghw + dmidecode fallback
 - [ ] 02-02: Implement CollectCPU() and CollectMemory() — CPU details via ghw + /sys fallback; RAM via ghw + dmidecode for DIMM details
 - [ ] 02-03: Implement CollectStorage() and CollectGPU() — block storage via ghw, S.M.A.R.T. via smartctl, GPU/VRAM via ghw + /sys; display via xrandr
 - [ ] 02-04: Wire LinuxCollector to Scanner Service and Entry Point — Scanner service, CLI formatter, end-to-end scan
@@ -105,7 +105,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Domain Models & HAL Foundation | 3/3 | ✓ Complete | 2026-05-14 |
-| 2. Linux HAL Implementation | 0/4 | Not started | - |
+| 2. Linux HAL Implementation | 1/4 | In progress | - |
 | 3. CLI Presenter & JSON Serializer | 0/2 | Not started | - |
 | 4. Fyne GUI | 0/3 | Not started | - |
 | 5. Build & Release | 0/2 | Not started | - |
