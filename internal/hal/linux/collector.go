@@ -1,3 +1,5 @@
+//go:build linux
+
 // Package linux provides the Linux implementation of the HardwareCollector interface.
 // It uses ghw as the primary data source with filesystem and command-line tool fallbacks
 // for data not available via ghw.
@@ -91,16 +93,6 @@ func (l *LinuxCollector) collectWithTimeout(fn func(context.Context) error) erro
 	case err := <-errCh:
 		return err
 	}
-}
-
-// CollectCPU returns CPU information (stub for now).
-func (l *LinuxCollector) CollectCPU() (model.CPUInfo, error) {
-	return model.CPUInfo{}, nil
-}
-
-// CollectMemory returns memory information (stub for now).
-func (l *LinuxCollector) CollectMemory() (model.MemoryInfo, error) {
-	return model.MemoryInfo{}, nil
 }
 
 // CollectStorage returns storage information (stub for now).
