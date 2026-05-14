@@ -105,7 +105,7 @@ func (l *LinuxCollector) detectUsedSlots(ghwMem *ghw.MemoryInfo) int {
 
 // parseMemoryModules runs dmidecode and parses memory module information.
 func (l *LinuxCollector) parseMemoryModules() (model.MemoryType, model.Field[uint32], []model.MemoryModule) {
-	output, err := l.runCommand(l.options.DmidecodePath, "-t", "memory")
+	output, err := runCommand(l.options.DmidecodePath, "-t", "memory")
 	if err != nil {
 		// dmidecode failed (likely no root access) - return empty modules with Unknown type
 		return model.MemoryUnknown, model.Field[uint32]{Value: 0, Status: model.PermissionDenied}, nil
