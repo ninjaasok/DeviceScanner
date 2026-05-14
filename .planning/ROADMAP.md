@@ -6,7 +6,7 @@ Build a native Linux hardware scanner for tech resale workflows. The journey goe
 
 ## Phases
 
-- [ ] **Phase 1: Domain Models & HAL Foundation** - Define data structures and interface contracts
+- [x] **Phase 1: Domain Models & HAL Foundation** - Define data structures and interface contracts
 - [ ] **Phase 2: Linux HAL Implementation** - Implement hardware collection via ghw + /sys + smartctl + xrandr
 - [ ] **Phase 3: CLI Presenter & JSON Serializer** - Build `devicescanner --cli` full scan terminal output
 - [ ] **Phase 4: Fyne GUI** - Build tabbed GUI (General, Storage, Display) with copy-to-clipboard
@@ -27,9 +27,9 @@ Build a native Linux hardware scanner for tech resale workflows. The journey goe
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Define domain model structs (SystemReport, CPUInfo, MemoryInfo, StorageInfo, GPUInfo, SystemInfo)
-- [ ] 01-02: Define HAL interface (HardwareCollector with 5 collection methods)
-- [ ] 01-03: Create project structure and Go module initialization
+- [x] 01-01: Define domain model structs (SystemReport, CPUInfo, MemoryInfo, StorageInfo, GPUInfo, SystemInfo)
+- [x] 01-02: Define HAL interface (HardwareCollector with 5 collection methods)
+- [x] 01-03: Create project structure and Go module initialization
 
 ### Phase 2: Linux HAL Implementation
 **Goal**: Functional hardware data collection on Linux using ghw + supplemental sources
@@ -104,7 +104,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Domain Models & HAL Foundation | 0/3 | Not started | - |
+| 1. Domain Models & HAL Foundation | 3/3 | ✓ Complete | 2026-05-14 |
 | 2. Linux HAL Implementation | 0/4 | Not started | - |
 | 3. CLI Presenter & JSON Serializer | 0/2 | Not started | - |
 | 4. Fyne GUI | 0/3 | Not started | - |
