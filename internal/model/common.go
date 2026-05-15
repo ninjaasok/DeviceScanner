@@ -12,7 +12,7 @@ func (b ByteSize) String() string {
 	if b < unit {
 		return fmt.Sprintf("%d B", b)
 	}
-	div, exp := uint64(b), 0
+	div, exp := b, 0
 	for n := b / unit; n >= unit; n /= unit {
 		div = n
 		exp++

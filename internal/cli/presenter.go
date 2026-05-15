@@ -3,7 +3,6 @@ package cli
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/user/devicescanner/internal/model"
 )

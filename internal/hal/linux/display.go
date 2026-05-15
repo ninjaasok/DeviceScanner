@@ -264,10 +264,10 @@ func (l *LinuxCollector) detectPanelType(outputName string) model.Field[string] 
 
 	// HDMI, DP, VGA are external monitors
 	if strings.HasPrefix(upperName, "HDMI") {
-		return model.Field[string]{Value: "Unknown", Status: model.Unavailable}
+		return model.Field[string]{Value: "", Status: model.Unavailable}
 	}
 	if strings.HasPrefix(upperName, "DP") {
-		return model.Field[string]{Value: "Unknown", Status: model.Unavailable}
+		return model.Field[string]{Value: "", Status: model.Unavailable}
 	}
 
 	// Default

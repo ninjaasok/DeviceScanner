@@ -101,8 +101,6 @@ func (l *LinuxCollector) mapDriveType(disk *ghw.Disk) model.StorageType {
 		return model.StorageHDD
 	case ghw.DRIVE_TYPE_SSD:
 		return model.StorageSSD
-	case ghw.DRIVE_TYPE_NVME:
-		return model.StorageNVMe
 	default:
 		return model.StorageUnknown
 	}

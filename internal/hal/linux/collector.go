@@ -10,11 +10,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"time"
 
 	"github.com/jaypipes/ghw"
 	"github.com/user/devicescanner/internal/hal"
-	"github.com/user/devicescanner/internal/model"
 )
 
 // ErrGhwInit is returned when ghw initialization fails.
@@ -70,10 +68,9 @@ func (l *LinuxCollector) ensureGhw() (*ghw.HostInfo, error) {
 		return l.ghwHost, l.ghwInitErr
 	}
 
-	l.ghwHost = ghw.Host()
+	l.ghwHost, l.ghwInitErr = ghw.Host()
 	l.ghwInit = true
-	l.ghwInitErr = nil
-	return l.ghwHost, nil
+	return l.ghwHost, l.ghwInitErr
 }
 
 // collectWithTimeout wraps a collection function with a context timeout.
@@ -95,12 +92,5 @@ func (l *LinuxCollector) collectWithTimeout(fn func(context.Context) error) erro
 	}
 }
 
-// CollectStorage returns storage information (stub for now).
-func (l *LinuxCollector) CollectStorage() (model.StorageInfo, error) {
-	return model.StorageInfo{}, nil
-}
-
-// CollectGPU returns GPU information (stub for now).
-func (l *LinuxCollector) CollectGPU() (model.GPUInfo, error) {
-	return model.GPUInfo{}, nil
-}
+// CollectStorage is implemented in storage.go
+// CollectGPU is implemented in gpu.go

@@ -1,6 +1,7 @@
 package hal
 
 import (
+	"testing"
 	"time"
 
 	"github.com/user/devicescanner/internal/model"

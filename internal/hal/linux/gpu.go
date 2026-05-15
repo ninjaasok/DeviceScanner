@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jaypipes/ghw"
 	"github.com/user/devicescanner/internal/model"
@@ -90,9 +91,9 @@ func (l *LinuxCollector) collectGraphicsCard(card *ghw.GraphicsCard) model.Graph
 }
 
 // detectGPUType determines if a GPU is integrated or dedicated based on vendor and model.
-func (l *LinuxCollector) detectGPUType(vendor, model string) model.GPUType {
+func (l *LinuxCollector) detectGPUType(vendor, modelName string) model.GPUType {
 	vendorUpper := strings.ToUpper(vendor)
-	modelUpper := strings.ToUpper(model)
+	modelUpper := strings.ToUpper(modelName)
 
 	// Intel integrated GPU indicators
 	if strings.Contains(vendorUpper, "INTEL") {
@@ -154,7 +155,7 @@ func (l *LinuxCollector) detectGPUType(vendor, model string) model.GPUType {
 
 // detectVRAM detects VRAM amount using vendor-specific methods.
 // Returns (VRAM Field, VRAMHuman string).
-func (l *LinuxCollector) detectVRAM(vendor, model string) (model.Field[uint64], string) {
+func (l *LinuxCollector) detectVRAM(vendor, modelName string) (model.Field[uint64], string) {
 	vendorUpper := strings.ToUpper(vendor)
 
 	// NVIDIA: try nvidia-smi
@@ -192,7 +193,7 @@ func (l *LinuxCollector) detectNvidiaVRAM() (uint64, error) {
 	cmd := exec.CommandContext(ctx, "nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
 	var stdout strings.Builder
 	cmd.Stdout = &stdout
-	cmd.Stderr = &devNull{}
+	cmd.Stderr = &devNull
 
 	err := cmd.Run()
 	if err != nil {

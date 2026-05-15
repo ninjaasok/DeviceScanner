@@ -2,11 +2,9 @@ package linux
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"runtime"
 
-	"github.com/jaypipes/ghw"
 	"github.com/user/devicescanner/internal/model"
 )
 

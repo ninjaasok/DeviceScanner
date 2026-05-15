@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jaypipes/ghw"
 	"github.com/user/devicescanner/internal/hal"
 	"github.com/user/devicescanner/internal/model"
 )
@@ -390,7 +389,7 @@ Handle 0x0001
 	DMI type 17 (Memory Device)
 	Size: No module installed
 	`
-	memType, speed, modules := parseDmidecodeMemory(malformedOutput)
+	memType, _, modules := parseDmidecodeMemory(malformedOutput)
 	// Should not crash, returns Unknown/unavailable
 	if memType != model.MemoryUnknown {
 		t.Errorf("parseDmidecodeMemory(malformed) Type = %v, want MemoryUnknown", memType)
@@ -439,27 +438,6 @@ cache size	: 8192 KB
 		}
 	}
 	t.Error("Did not find cpu MHz line in test content")
-}
-
-func TestArchitectureString(t *testing.T) {
-	tests := []struct {
-		arch     ghw.CPUArchitecture
-		expected string
-	}{
-		{ghw.CPU_ARCH_X86_64, "x86_64"},
-		{ghw.CPU_ARCH_I386, "i386"},
-		{ghw.CPU_ARCH_ARM64, "arm64"},
-		{ghw.CPU_ARCH_ARM, "arm"},
-		{ghw.CPU_ARCH_RISCV64, "riscv64"},
-		{ghw.CPUArchitecture(999), "unknown"},
-	}
-
-	for _, tt := range tests {
-		result := architectureString(tt.arch)
-		if result != tt.expected {
-			t.Errorf("architectureString(%v) = %q, want %q", tt.arch, result, tt.expected)
-		}
-	}
 }
 
 func TestParseMemoryTypeString(t *testing.T) {
@@ -624,7 +602,8 @@ func parseSmartctlOutputTest(json string) (model.Field[string], model.Field[uint
 
 func TestIsRotational(t *testing.T) {
 	// Test on real system - should work on most Linux systems
-	isRot, err := isBlockRotational("sda")
+	collector := &LinuxCollector{}
+	isRot, err := collector.isBlockRotational("sda")
 	if err != nil {
 		t.Logf("isBlockRotational(sda) error (may be root-only): %v", err)
 		return
@@ -643,9 +622,10 @@ func TestControllerFromType(t *testing.T) {
 		{model.StorageUnknown, "Unknown"},
 	}
 
+	collector := &LinuxCollector{}
 	for _, tt := range tests {
 		t.Run(string(tt.stype), func(t *testing.T) {
-			got := controllerFromType(tt.stype)
+			got := collector.controllerFromType(tt.stype)
 			if got != tt.want {
 				t.Errorf("controllerFromType(%v) = %q, want %q", tt.stype, got, tt.want)
 			}

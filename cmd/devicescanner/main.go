@@ -27,7 +27,7 @@ func main() {
 	}
 
 	if *cliMode {
-		runCLI(jsonMode)
+		runCLI(*jsonMode)
 		return
 	}
 

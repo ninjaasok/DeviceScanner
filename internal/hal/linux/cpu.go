@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jaypipes/ghw"
 	"github.com/user/devicescanner/internal/model"
 )
 
@@ -27,21 +26,15 @@ func (l *LinuxCollector) CollectCPU() (model.CPUInfo, error) {
 
 	proc := ghwInfo.CPU.Processors[0]
 
-	// Name: use Product string or Model name
-	if proc.Product != "" {
-		info.Name = proc.Product
-	} else if proc.Model != "" {
+	// Name: use Model name
+	if proc.Model != "" {
 		info.Name = proc.Model
 	} else {
 		info.Name = "Unknown"
 	}
 
-	// Architecture: use ghw Architecture or runtime.GOARCH
-	if proc.Architecture != 0 {
-		info.Architecture = architectureString(proc.Architecture)
-	} else {
-		info.Architecture = runtime.GOARCH
-	}
+	// Architecture: use runtime.GOARCH (ghw doesn't expose this per-processor)
+	info.Architecture = runtime.GOARCH
 
 	// Vendor
 	info.Vendor = proc.Vendor
@@ -50,16 +43,15 @@ func (l *LinuxCollector) CollectCPU() (model.CPUInfo, error) {
 	}
 
 	// Cores and Threads
-	// Sum NumCores across all processors for total cores
-	// Use first processor's NumThreads for the primary thread count
-	totalCores := 0
-	totalThreads := 0
+	// Sum TotalCores and TotalHardwareThreads across all processors
+	totalCores := uint32(0)
+	totalThreads := uint32(0)
 	for _, p := range ghwInfo.CPU.Processors {
-		totalCores += p.NumCores
-		totalThreads += p.NumThreads
+		totalCores += p.TotalCores
+		totalThreads += p.TotalHardwareThreads
 	}
-	info.Cores = totalCores
-	info.Threads = totalThreads
+	info.Cores = int(totalCores)
+	info.Threads = int(totalThreads)
 
 	// BaseClock and TurboClock: use /sys cpufreq (kHz) or /proc/cpuinfo fallback (MHz)
 	info.BaseClock = l.readBaseClock()
@@ -132,20 +124,3 @@ func (l *LinuxCollector) parseCpuMhz() float64 {
 	return 0
 }
 
-// architectureString converts ghw CPU architecture constant to string.
-func architectureString(arch ghw.CPUArchitecture) string {
-	switch arch {
-	case ghw.CPU_ARCH_X86_64:
-		return "x86_64"
-	case ghw.CPU_ARCH_I386:
-		return "i386"
-	case ghw.CPU_ARCH_ARM64:
-		return "arm64"
-	case ghw.CPU_ARCH_ARM:
-		return "arm"
-	case ghw.CPU_ARCH_RISCV64:
-		return "riscv64"
-	default:
-		return "unknown"
-	}
-}

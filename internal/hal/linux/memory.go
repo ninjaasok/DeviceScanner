@@ -223,17 +223,18 @@ func parseDmidecodeMemory(output string) (model.MemoryType, model.Field[uint32],
 // parseMemoryTypeString converts dmidecode type string to model.MemoryType.
 func parseMemoryTypeString(typeStr string) model.MemoryType {
 	typeStr = strings.TrimSpace(typeStr)
+	upper := strings.ToUpper(typeStr)
 	switch {
-	case strings.Contains(strings.ToUpper(typeStr), "DDR5"):
-		return model.DDR5
-	case strings.Contains(strings.ToUpper(typeStr), "DDR4"):
-		return model.DDR4
-	case strings.Contains(strings.ToUpper(typeStr), "DDR3"):
-		return model.DDR3
-	case strings.Contains(strings.ToUpper(typeStr), "LPDDR5"):
+	case strings.Contains(upper, "LPDDR5"):
 		return model.LPDDR5
-	case strings.Contains(strings.ToUpper(typeStr), "LPDDR4"):
+	case strings.Contains(upper, "LPDDR4"):
 		return model.LPDDR4x
+	case strings.Contains(upper, "DDR5"):
+		return model.DDR5
+	case strings.Contains(upper, "DDR4"):
+		return model.DDR4
+	case strings.Contains(upper, "DDR3"):
+		return model.DDR3
 	default:
 		return model.MemoryUnknown
 	}
@@ -242,11 +243,12 @@ func parseMemoryTypeString(typeStr string) model.MemoryType {
 // parseFormFactor converts dmidecode form factor string to model.FormFactor.
 func parseFormFactor(ff string) model.FormFactor {
 	ff = strings.TrimSpace(ff)
+	upper := strings.ToUpper(ff)
 	switch {
-	case strings.Contains(strings.ToUpper(ff), "DIMM"):
-		return model.DIMM
-	case strings.Contains(strings.ToUpper(ff), "SODIMM"):
+	case strings.Contains(upper, "SODIMM"):
 		return model.SODIMM
+	case strings.Contains(upper, "DIMM"):
+		return model.DIMM
 	default:
 		return model.FormFactorUnknown
 	}
