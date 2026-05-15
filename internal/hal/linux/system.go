@@ -72,7 +72,7 @@ func (l *LinuxCollector) collectSerialNumber() model.Field[string] {
 	host, err := l.ensureGhw()
 	if err == nil && host != nil && host.Product != nil {
 		sn := host.Product.SerialNumber
-		if sn != "" && sn != "Unknown" && sn != "Default string" {
+		if sn != "" && sn != "Unknown" && sn != "Default string" && sn != "unknown" {
 			return model.Field[string]{Value: sn, Status: model.Available}
 		}
 	}

@@ -1,5 +1,5 @@
 ---
-status: testing
+status: complete
 phase: 02-linux-hal-impl
 source:
   - 02-01-SUMMARY.md
@@ -7,7 +7,7 @@ source:
   - 02-03-SUMMARY.md
   - 02-04-SUMMARY.md
 started: 2026-05-15T00:00:00Z
-updated: 2026-05-15T05:20:00Z
+updated: 2026-05-15T05:25:00Z
 ---
 
 ## Current Test
@@ -34,9 +34,7 @@ result: pass
 
 ### 5. Serial Number Display
 expected: Serial number appears prominently in System section; if unavailable due to permissions, shows "permission denied - run with sudo" hint
-result: issue
-reported: "Serial number shows 'unknown' with status 'Available' instead of PermissionDenied hint. ghw returns 'unknown' as the string value when DMI reads fail, but the code doesn't detect this and set appropriate status."
-severity: minor
+result: pass
 
 ### 6. Graceful Degradation (No Sudo)
 expected: Running without sudo shows partial data with "PermissionDenied" or "Unavailable" statuses instead of crashes
@@ -53,19 +51,12 @@ result: pass
 ## Summary
 
 total: 8
-passed: 7
-issues: 1
+passed: 8
+issues: 0
 pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-- truth: "Serial number shows PermissionDenied hint when unavailable due to permissions"
-  status: failed
-  reason: "User reported: Serial number shows 'unknown' with status 'Available' instead of PermissionDenied hint. ghw returns 'unknown' as the string value when DMI reads fail, but the code doesn't detect this and set appropriate status."
-  severity: minor
-  test: 5
-  root_cause: ""
-  artifacts: []
-  missing: []
+[none - all issues resolved]

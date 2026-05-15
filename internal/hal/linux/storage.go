@@ -135,7 +135,7 @@ func (l *LinuxCollector) controllerFromType(st model.StorageType) string {
 // collectDiskSerialNumber tries ghw disk serial first, then smartctl -i fallback.
 func (l *LinuxCollector) collectDiskSerialNumber(disk *ghw.Disk) model.Field[string] {
 	// Try ghw serial first
-	if disk.SerialNumber != "" && disk.SerialNumber != "Unknown" && disk.SerialNumber != "Default string" {
+	if disk.SerialNumber != "" && disk.SerialNumber != "Unknown" && disk.SerialNumber != "Default string" && disk.SerialNumber != "unknown" {
 		return model.Field[string]{Value: disk.SerialNumber, Status: model.Available}
 	}
 
@@ -148,7 +148,7 @@ func (l *LinuxCollector) collectDiskSerialNumber(disk *ghw.Disk) model.Field[str
 	}
 
 	// If ghw serial was empty but not invalid, try one more time with smartctl
-	if disk.SerialNumber == "" || disk.SerialNumber == "Unknown" {
+	if disk.SerialNumber == "" || disk.SerialNumber == "Unknown" || disk.SerialNumber == "unknown" || disk.SerialNumber == "Default string" {
 		if l.options.SmartctlPath != "" {
 			serial, status := l.getSerialFromSmartctl(disk.Name, isNVMeDisk(disk.Name))
 			if status == model.Available && serial != "" {
@@ -158,7 +158,7 @@ func (l *LinuxCollector) collectDiskSerialNumber(disk *ghw.Disk) model.Field[str
 	}
 
 	// Unable to determine - mark as unavailable (not permission denied since we tried)
-	if disk.SerialNumber == "Unknown" || disk.SerialNumber == "Default string" {
+	if disk.SerialNumber == "Unknown" || disk.SerialNumber == "Default string" || disk.SerialNumber == "unknown" {
 		return model.Field[string]{Value: "", Status: model.Unavailable}
 	}
 
