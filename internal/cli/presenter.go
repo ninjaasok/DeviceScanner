@@ -93,7 +93,7 @@ func (p *Presenter) printMemory() {
 		fmt.Println()
 		fmt.Println("  Memory Modules:")
 		for i, mod := range mem.Modules {
-			fmt.Printf("    [%d] %s %s - %s\n", i, p.formatFormFactor(mod.FormFactor), p.formatMemoryType(mod.Type), mod.Capacity.Advertised())
+			fmt.Printf("    [%d] %s %s - %s\n", i, p.formatFormFactor(mod.FormFactor), p.formatMemoryType(mod.Type), mod.Capacity.RAMAdvertised())
 			if mod.Speed.Status == model.PermissionDenied {
 				fmt.Println("         (run with sudo for speed info)")
 			}

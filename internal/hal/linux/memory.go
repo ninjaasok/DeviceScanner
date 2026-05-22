@@ -46,7 +46,7 @@ func (l *LinuxCollector) CollectMemory() (model.MemoryInfo, error) {
 	} else {
 		info.TotalBytes = model.ByteSize(ghwMem.TotalPhysicalBytes)
 	}
-	info.TotalHuman = info.TotalBytes.Advertised()
+	info.TotalHuman = info.TotalBytes.RAMAdvertised()
 
 	// Derive slot counts from dmidecode modules if sysfs detection failed
 	info.TotalSlots = l.detectTotalSlots()

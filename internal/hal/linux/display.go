@@ -38,7 +38,7 @@ type xrandrMode struct {
 	Rate     float64 `json:"rate"`
 }
 
-// collectDisplay gathers display information using xrandr or wlr-randr.
+// collectDisplay gathers display information using xrandr, wlr-randr, or /sys/class/drm.
 func (l *LinuxCollector) collectDisplay() model.DisplayInfo {
 	info := model.DisplayInfo{
 		Resolution:  model.Field[string]{Value: "", Status: model.Unavailable},
@@ -46,9 +46,13 @@ func (l *LinuxCollector) collectDisplay() model.DisplayInfo {
 		PanelType:   model.Field[string]{Value: "", Status: model.Unavailable},
 	}
 
+	// Try /sys/class/drm first (works without X/Wayland, works with sudo)
+	if drmInfo := l.readDRMSysfs(); drmInfo.Resolution.Status == model.Available {
+		return drmInfo
+	}
+
 	// Check for headless mode (no DISPLAY)
 	if os.Getenv("DISPLAY") == "" {
-		// Also check WAYLAND_DISPLAY for Wayland sessions
 		if os.Getenv("WAYLAND_DISPLAY") == "" {
 			return info
 		}
@@ -251,25 +255,67 @@ func parseWlrRandrLine(line string) (width, height int, refreshRate uint32) {
 }
 
 // detectPanelType attempts to detect panel type from output name.
-// Common naming: eDP-1, DP-1, HDMI-A-1, etc. Built-in displays (eDP) are typically IPS or TN.
 func (l *LinuxCollector) detectPanelType(outputName string) model.Field[string] {
 	upperName := strings.ToUpper(outputName)
 
-	// eDP (embedded DisplayPort) is typically a laptop panel
-	if strings.HasPrefix(upperName, "EDP") || strings.HasPrefix(upperName, "EDP") {
-		// Can't determine IPS vs TN from name alone
-		// Return "LCD" as generic panel type
+	if strings.HasPrefix(upperName, "EDP") {
 		return model.Field[string]{Value: "LCD", Status: model.Available}
 	}
 
-	// HDMI, DP, VGA are external monitors
-	if strings.HasPrefix(upperName, "HDMI") {
-		return model.Field[string]{Value: "", Status: model.Unavailable}
-	}
-	if strings.HasPrefix(upperName, "DP") {
+	if strings.HasPrefix(upperName, "HDMI") || strings.HasPrefix(upperName, "DP") || strings.HasPrefix(upperName, "VGA") {
 		return model.Field[string]{Value: "", Status: model.Unavailable}
 	}
 
-	// Default
 	return model.Field[string]{Value: "", Status: model.Unavailable}
+}
+
+// readDRMSysfs reads display info from /sys/class/drm (works without X/Wayland).
+func (l *LinuxCollector) readDRMSysfs() model.DisplayInfo {
+	info := model.DisplayInfo{
+		Resolution:  model.Field[string]{Value: "", Status: model.Unavailable},
+		RefreshRate: model.Field[uint32]{Value: 0, Status: model.Unavailable},
+		PanelType:   model.Field[string]{Value: "", Status: model.Unavailable},
+	}
+
+	entries, err := os.ReadDir("/sys/class/drm")
+	if err != nil {
+		return info
+	}
+
+	for _, entry := range entries {
+		name := entry.Name()
+		statusPath := fmt.Sprintf("/sys/class/drm/%s/status", name)
+		status, err := os.ReadFile(statusPath)
+		if err != nil || strings.TrimSpace(string(status)) != "connected" {
+			continue
+		}
+
+		// Read modes file — first line is the preferred/highest resolution
+		modesPath := fmt.Sprintf("/sys/class/drm/%s/modes", name)
+		modesData, err := os.ReadFile(modesPath)
+		if err != nil || len(modesData) == 0 {
+			continue
+		}
+
+		firstMode := strings.TrimSpace(strings.SplitN(string(modesData), "\n", 2)[0])
+		if firstMode == "" {
+			continue
+		}
+
+		var w, h int
+		fmt.Sscanf(firstMode, "%dx%d", &w, &h)
+		if w > 0 && h > 0 {
+			info.Resolution = model.Field[string]{Value: formatResolution(w, h), Status: model.Available}
+		}
+
+		// Detect panel type from connector name
+		info.PanelType = l.detectPanelType(name)
+
+		// Prefer eDP (built-in laptop panel) over external connectors
+		if strings.HasPrefix(strings.ToUpper(name), "EDP") {
+			return info
+		}
+	}
+
+	return info
 }

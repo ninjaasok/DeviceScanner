@@ -22,10 +22,26 @@ func (b ByteSize) String() string {
 }
 
 // Advertised returns the real-world advertised capacity using decimal (SI) units.
-// Storage: 256GB, 512GB, 1TB — Memory: 16GB, 32GB
-// This is what users and manufacturers mean, not the binary 238.5 GiB.
+// Storage: 256GB, 512GB, 1TB — uses 1000-base (what drive manufacturers advertise).
 func (b ByteSize) Advertised() string {
 	const unit = 1000
+	if b < unit {
+		return fmt.Sprintf("%d B", b)
+	}
+	div, exp := b, 0
+	for n := b / unit; n >= unit; n /= unit {
+		div = n
+		exp++
+	}
+	units := "KMGTPE"
+	return fmt.Sprintf("%.0f %cB", float64(div)/unit, units[exp])
+}
+
+// RAMAdvertised returns RAM capacity using binary units labeled as GB/MB/TB.
+// RAM is sold in binary units: 8 GB RAM = 8 * 1024³ bytes (not 8 * 1000³).
+// This shows "8 GB" not "8.0 GiB" or the wrong "9 GB" from SI math.
+func (b ByteSize) RAMAdvertised() string {
+	const unit = 1024
 	if b < unit {
 		return fmt.Sprintf("%d B", b)
 	}

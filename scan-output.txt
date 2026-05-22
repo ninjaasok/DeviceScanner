@@ -1,7 +1,7 @@
 ═══════════════════════════════════════════════════════════
                      DEVICE SCAN REPORT                    
 ═══════════════════════════════════════════════════════════
-Scan Time: 2026-05-22 09:41:54 UTC
+Scan Time: 2026-05-22 10:01:34 UTC
 
 ┌─────────────────────────────────────────────────────────┐
 │ SYSTEM INFORMATION                                       │
@@ -12,7 +12,7 @@ Scan Time: 2026-05-22 09:41:54 UTC
   Serial Number:       5CG8111BQF
   BIOS Vendor:         HP
   BIOS Version:        KBC Version 04.70.00
-  Chassis Type:        10
+  Chassis Type:        N/A
 
 ┌─────────────────────────────────────────────────────────┐
 │ CPU                                                      │
@@ -21,7 +21,7 @@ Scan Time: 2026-05-22 09:41:54 UTC
   Architecture:        amd64
   Cores:               4
   Threads:             8
-  Base Clock:          3400 MHz
+  Base Clock:          3366 MHz
   Turbo Clock:         4000 MHz
   Vendor:              GenuineIntel
 

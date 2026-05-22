@@ -50,6 +50,13 @@ func (l *LinuxCollector) CollectSystem() (model.SystemInfo, error) {
 		// Non-fatal - we continue with partial data
 	}
 
+	// Collect ChassisType from /sys and translate to human-readable
+	if val, err := readSysFile("/sys/class/dmi/id/chassis_type"); err == nil && val != "" {
+		result.ChassisType = translateChassisType(val)
+	} else {
+		result.ChassisType = "Unknown"
+	}
+
 	// Handle SerialNumber with fallback chain
 	result.SerialNumber = l.collectSerialNumber()
 
