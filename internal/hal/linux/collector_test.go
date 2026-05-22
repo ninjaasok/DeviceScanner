@@ -118,14 +118,9 @@ func TestCollectSystemIntegration(t *testing.T) {
 		t.Fatalf("CollectSystem() error = %v", err)
 	}
 
-	// OS field should be populated
-	if system.OperatingSystem == "" {
-		t.Error("CollectSystem() returned empty OperatingSystem")
-	}
-
 	// Manufacturer might be empty if ghw doesn't find it, but we shouldn't crash
-	t.Logf("System: Manufacturer=%q, Model=%q, OS=%q, Serial=%+v",
-		system.Manufacturer, system.ModelName, system.OperatingSystem, system.SerialNumber)
+	t.Logf("System: Manufacturer=%q, Model=%q, Chassis=%q, Serial=%+v",
+		system.Manufacturer, system.ModelName, system.ChassisType, system.SerialNumber)
 }
 
 func TestSerialNumberFieldTypes(t *testing.T) {
@@ -243,13 +238,26 @@ func TestCollectWithTimeoutCancellation(t *testing.T) {
 	}
 }
 
-func TestOSInfoFromProcVersion(t *testing.T) {
-	os := collectOSInfo()
-	if os == "" {
-		t.Error("collectOSInfo() returned empty string")
+func TestChassisTypeTranslation(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected string
+	}{
+		{"3", "Desktop"},
+		{"9", "Laptop"},
+		{"10", "Laptop"},
+		{"11", "Notebook"},
+		{"31", "Tablet"},
+		{"14", "All-in-One"},
+		{"36", "Mini PC"},
+		{"99", "99"},
 	}
-	// /proc/version typically contains "Linux version"
-	t.Logf("OS info: %s", os)
+	for _, tt := range tests {
+		got := translateChassisType(tt.input)
+		if got != tt.expected {
+			t.Errorf("translateChassisType(%q) = %q, want %q", tt.input, got, tt.expected)
+		}
+	}
 }
 
 // ============================================

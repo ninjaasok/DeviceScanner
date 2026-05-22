@@ -2,8 +2,6 @@ package linux
 
 import (
 	"context"
-	"os"
-	"runtime"
 
 	"github.com/user/devicescanner/internal/model"
 )
@@ -52,13 +50,6 @@ func (l *LinuxCollector) CollectSystem() (model.SystemInfo, error) {
 		// Non-fatal - we continue with partial data
 	}
 
-	// Collect OS info
-	result.OperatingSystem = collectOSInfo()
-
-	// Collect ChassisType from /sys
-	chassisField := readDMIField("chassis_type", false)
-	result.ChassisType = chassisField.Value
-
 	// Handle SerialNumber with fallback chain
 	result.SerialNumber = l.collectSerialNumber()
 
@@ -106,13 +97,50 @@ func (l *LinuxCollector) collectSerialNumber() model.Field[string] {
 	return model.Field[string]{Value: "", Status: model.Unavailable}
 }
 
-// collectOSInfo returns the operating system information.
-func collectOSInfo() string {
-	// Try to read from /proc/version for kernel info
-	if content, err := os.ReadFile("/proc/version"); err == nil {
-		return trimString(string(content))
+// translateChassisType converts SMBIOS chassis type code to human-readable form.
+// See DMTF SMBIOS Spec 3.2, Section 7.4.1.
+func translateChassisType(code string) string {
+	mapping := map[string]string{
+		"1":  "Other",
+		"2":  "Unknown",
+		"3":  "Desktop",
+		"4":  "Low Profile Desktop",
+		"5":  "Pizza Box",
+		"6":  "Mini Tower",
+		"7":  "Tower",
+		"8":  "Portable",
+		"9":  "Laptop",
+		"10": "Laptop",
+		"11": "Notebook",
+		"12": "Handheld",
+		"13": "Docking Station",
+		"14": "All-in-One",
+		"15": "Sub Notebook",
+		"16": "Space-saving",
+		"17": "Lunch Box",
+		"18": "Main Server Chassis",
+		"19": "Expansion Chassis",
+		"20": "Sub Chassis",
+		"21": "Bus Expansion Chassis",
+		"22": "Peripheral Chassis",
+		"23": "RAID Chassis",
+		"24": "Rack Mount Chassis",
+		"25": "Sealed-case PC",
+		"26": "Multi-system Chassis",
+		"27": "Compact PCI",
+		"28": "Advanced TCA",
+		"29": "Blade",
+		"30": "Blade Enclosure",
+		"31": "Tablet",
+		"32": "Convertible",
+		"33": "Detachable",
+		"34": "IoT Gateway",
+		"35": "Embedded PC",
+		"36": "Mini PC",
+		"37": "Stick PC",
 	}
-
-	// Fallback to runtime.GOOS
-	return runtime.GOOS
+	if name, ok := mapping[code]; ok {
+		return name
+	}
+	return code
 }
