@@ -16,6 +16,9 @@ import (
 // nvmeNameRegex matches NVMe device names (e.g., nvme0n1, nvme1, nvme0).
 var nvmeNameRegex = regexp.MustCompile(`^nvme\d+`)
 
+// virtualDiskRegex matches virtual/pseudo devices that are not real storage.
+var virtualDiskRegex = regexp.MustCompile(`^(loop\d+|zram\d+|ram\d+|sr\d+|fd\d+)$`)
+
 // CollectStorage gathers storage information using ghw Block API as primary
 // with smartctl supplement for S.M.A.R.T. data.
 func (l *LinuxCollector) CollectStorage() (model.StorageInfo, error) {
@@ -34,6 +37,9 @@ func (l *LinuxCollector) CollectStorage() (model.StorageInfo, error) {
 		}
 
 		for _, disk := range host.Block.Disks {
+			if isVirtualDisk(disk.Name) {
+				continue
+			}
 			diskInfo := l.collectDiskInfo(disk)
 			info.Disks = append(info.Disks, diskInfo)
 		}
@@ -168,4 +174,10 @@ func (l *LinuxCollector) collectDiskSerialNumber(disk *ghw.Disk) model.Field[str
 // isNVMeDisk returns true if the device name indicates an NVMe drive.
 func isNVMeDisk(name string) bool {
 	return nvmeNameRegex.MatchString(name)
+}
+
+// isVirtualDisk returns true if the device is a virtual/pseudo device (loop, zram, ram, etc.)
+// that should be excluded from hardware scan results.
+func isVirtualDisk(name string) bool {
+	return virtualDiskRegex.MatchString(name)
 }

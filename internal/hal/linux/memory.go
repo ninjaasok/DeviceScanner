@@ -43,6 +43,22 @@ func (l *LinuxCollector) CollectMemory() (model.MemoryInfo, error) {
 	info.Speed = memSpeed
 	info.Modules = modules
 
+	// Derive slot counts from dmidecode modules if sysfs detection failed
+	if len(modules) > 0 {
+		if info.UsedSlots == 0 {
+			populated := 0
+			for _, m := range modules {
+				if m.Capacity > 0 {
+					populated++
+				}
+			}
+			info.UsedSlots = populated
+		}
+		if info.TotalSlots == 0 {
+			info.TotalSlots = len(modules)
+		}
+	}
+
 	// If dmidecode failed to get type, try ghw (usually empty on Linux but worth checking)
 	if info.Type == model.MemoryUnknown && ghwMem.TotalPhysicalBytes > 0 {
 		// ghw doesn't expose memory type on Linux - leave as Unknown
