@@ -54,7 +54,6 @@ func (p *Presenter) printSystem() {
 	p.printField("Model", sys.ModelName)
 	p.printField("SKU", sys.ProductSKU)
 	p.printField("Serial Number", p.formatSerialNumber(sys.SerialNumber))
-	p.printField("Operating System", sys.OperatingSystem)
 	p.printField("BIOS Vendor", sys.BIOSVendor)
 	p.printField("BIOS Version", sys.BIOSVersion)
 	p.printField("Chassis Type", sys.ChassisType)
@@ -94,7 +93,7 @@ func (p *Presenter) printMemory() {
 		fmt.Println()
 		fmt.Println("  Memory Modules:")
 		for i, mod := range mem.Modules {
-			fmt.Printf("    [%d] %s %s - %s\n", i, p.formatFormFactor(mod.FormFactor), p.formatMemoryType(mod.Type), mod.Capacity.String())
+			fmt.Printf("    [%d] %s %s - %s\n", i, p.formatFormFactor(mod.FormFactor), p.formatMemoryType(mod.Type), mod.Capacity.Advertised())
 			if mod.Speed.Status == model.PermissionDenied {
 				fmt.Println("         (run with sudo for speed info)")
 			}

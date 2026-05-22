@@ -1,0 +1,67 @@
+═══════════════════════════════════════════════════════════
+                     DEVICE SCAN REPORT                    
+═══════════════════════════════════════════════════════════
+Scan Time: 2026-05-22 09:30:03 UTC
+
+┌─────────────────────────────────────────────────────────┐
+│ SYSTEM INFORMATION                                       │
+└─────────────────────────────────────────────────────────┘
+  Manufacturer:        HP
+  Model:               HP EliteBook 850 G5
+  SKU:                 2FH28AV
+  Serial Number:       5CG8111BQF
+  Operating System:    Linux version 7.0.0-15-generic (buildd@lcy02-amd64-048) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #15-Ubuntu SMP PREEMPT_DYNAMIC Wed Apr 22 16:06:43 UTC 2026
+  BIOS Vendor:         HP
+  BIOS Version:        KBC Version 04.70.00
+  Chassis Type:        10
+
+┌─────────────────────────────────────────────────────────┐
+│ CPU                                                      │
+└─────────────────────────────────────────────────────────┘
+  Name:                Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz
+  Architecture:        amd64
+  Cores:               4
+  Threads:             8
+  Base Clock:          3400 MHz
+  Turbo Clock:         4000 MHz
+  Vendor:              GenuineIntel
+
+┌─────────────────────────────────────────────────────────┐
+│ MEMORY                                                   │
+└─────────────────────────────────────────────────────────┘
+  Total Capacity:      15.9 GiB
+  Type:                DDR4
+  Speed:               2400 MT/s
+  Slots:               2 used / 2 total
+
+  Memory Modules:
+    [0] SODIMM DDR4 - 8.0 GiB
+    [1] SODIMM DDR4 - 8.0 GiB
+
+┌─────────────────────────────────────────────────────────┐
+│ STORAGE                                                  │
+└─────────────────────────────────────────────────────────┘
+  Disk 1: nvme0n1
+    Model:             KXG50ZNV256G TOSHIBA
+    Type:              NVMe
+    Capacity:          238.5 GiB
+    Controller:        NVMe
+    Serial Number:     18FB36MTK5VS
+    SMART Status:      (unavailable)
+
+
+┌─────────────────────────────────────────────────────────┐
+│ GPU                                                      │
+└─────────────────────────────────────────────────────────┘
+  Card 1: Intel Corporation Kaby Lake-R GT2 [UHD Graphics 620]
+    Type:              Integrated
+    VRAM:              N/A
+
+  Display:
+    Resolution:        (not detected)
+    Refresh Rate:      (not detected)
+    Panel Type:        (not detected)
+
+═══════════════════════════════════════════════════════════
+  Full hardware scan complete.
+

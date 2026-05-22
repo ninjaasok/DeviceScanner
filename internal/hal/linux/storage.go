@@ -73,9 +73,9 @@ func (l *LinuxCollector) collectDiskInfo(disk *ghw.Disk) model.DiskInfo {
 	// StorageType - use ghw DriveType with NVMe name prefix detection
 	info.Type = l.mapDriveType(disk)
 
-	// Capacity
+	// Capacity - use advertised (SI) units: 256GB, 512GB, 1TB
 	info.Capacity = model.ByteSize(disk.SizeBytes)
-	info.CapacityHuman = info.Capacity.String()
+	info.CapacityHuman = info.Capacity.Advertised()
 
 	// Controller - derived from type
 	info.Controller = l.controllerFromType(info.Type)

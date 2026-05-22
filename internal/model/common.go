@@ -21,6 +21,23 @@ func (b ByteSize) String() string {
 	return fmt.Sprintf("%.1f %ciB", float64(div)/unit, units[exp])
 }
 
+// Advertised returns the real-world advertised capacity using decimal (SI) units.
+// Storage: 256GB, 512GB, 1TB — Memory: 16GB, 32GB
+// This is what users and manufacturers mean, not the binary 238.5 GiB.
+func (b ByteSize) Advertised() string {
+	const unit = 1000
+	if b < unit {
+		return fmt.Sprintf("%d B", b)
+	}
+	div, exp := b, 0
+	for n := b / unit; n >= unit; n /= unit {
+		div = n
+		exp++
+	}
+	units := "KMGTPE"
+	return fmt.Sprintf("%.0f %cB", float64(div)/unit, units[exp])
+}
+
 type StorageType string
 
 const (

@@ -29,21 +29,28 @@ func (l *LinuxCollector) CollectMemory() (model.MemoryInfo, error) {
 
 	ghwMem := ghwInfo.Memory
 
-	// TotalBytes from ghw
-	info.TotalBytes = model.ByteSize(ghwMem.TotalPhysicalBytes)
-	info.TotalHuman = info.TotalBytes.String()
-
-	// TotalSlots: try sysfs or fall back to ghw data
-	info.TotalSlots = l.detectTotalSlots()
-	info.UsedSlots = l.detectUsedSlots(ghwMem)
-
-	// Type and Speed: try dmidecode fallback
+	// TotalBytes: prefer sum of module capacities (installed RAM) over ghw (usable RAM)
+	// Users want to see 16GB installed, not 15.9 GiB usable
 	memType, memSpeed, modules := l.parseMemoryModules()
 	info.Type = memType
 	info.Speed = memSpeed
 	info.Modules = modules
 
+	var installedTotal uint64
+	for _, m := range modules {
+		installedTotal += uint64(m.Capacity)
+	}
+
+	if installedTotal > 0 {
+		info.TotalBytes = model.ByteSize(installedTotal)
+	} else {
+		info.TotalBytes = model.ByteSize(ghwMem.TotalPhysicalBytes)
+	}
+	info.TotalHuman = info.TotalBytes.Advertised()
+
 	// Derive slot counts from dmidecode modules if sysfs detection failed
+	info.TotalSlots = l.detectTotalSlots()
+	info.UsedSlots = l.detectUsedSlots(ghwMem)
 	if len(modules) > 0 {
 		if info.UsedSlots == 0 {
 			populated := 0
