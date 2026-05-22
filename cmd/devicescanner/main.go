@@ -13,7 +13,11 @@ import (
 	"github.com/user/devicescanner/internal/scanner"
 )
 
-const Version = "0.1.0-dev"
+var (
+	Version   = "2026.05.22"
+	GitCommit = "dev"
+	BuildDate = "unknown"
+)
 
 func main() {
 	cliMode := flag.Bool("cli", false, "Run in CLI mode")
@@ -22,7 +26,7 @@ func main() {
 	flag.Parse()
 
 	if *versionMode {
-		fmt.Printf("DeviceScanner v%s\n", Version)
+		fmt.Printf("DeviceScanner %s (commit: %s, built: %s)\n", Version, GitCommit, BuildDate)
 		os.Exit(0)
 	}
 

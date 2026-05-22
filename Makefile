@@ -1,10 +1,15 @@
-.PHONY: build run test test-models test-hal lint clean tidy
+.PHONY: build run test test-models test-hal lint clean tidy version
+
+VERSION ?= $(shell date +%Y.%m.%d)
+GIT_COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo "dev")
+BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+LDFLAGS := -ldflags "-X main.Version=$(VERSION) -X main.GitCommit=$(GIT_COMMIT) -X main.BuildDate=$(BUILD_DATE)"
 
 build:
-	go build -o devicescanner ./cmd/devicescanner/
+	go build $(LDFLAGS) -o devicescanner ./cmd/devicescanner/
 
 run:
-	go run ./cmd/devicescanner/
+	go run $(LDFLAGS) ./cmd/devicescanner/
 
 test:
 	go test ./internal/... -v

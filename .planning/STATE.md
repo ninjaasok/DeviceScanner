@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 Phase: 2 of 5 (Linux HAL Implementation)
 Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-05-14 — Plan 02-03 complete (CollectStorage + CollectGPU)
+Last activity: 2026-05-22 — Completed quick task 260522-jvh: CalVer versioning system and README download instructions
 
 ## Performance Metrics
 
@@ -51,6 +51,12 @@ None yet.
 ### Blockers/Concerns
 
 None yet.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260522-jvh | CalVer versioning system and README download instructions | 2026-05-22 | - | [260522-jvh-calver-versioning-system-and-readme-down](./quick/260522-jvh-calver-versioning-system-and-readme-down/) |
 
 ## Deferred Items
 

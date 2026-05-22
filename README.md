@@ -66,26 +66,79 @@ Both storage drives and batteries get a 1–5 health score:
 | 2 | Poor | Heavy wear or media errors | 40–60% capacity, 500–1000 cycles |
 | 1 | Failing | Critical warnings or >90% life used | <40% capacity, >1000 cycles |
 
-## Quick Start
+## Versioning
+
+DeviceScanner uses **CalVer** (calendar versioning): `YYYY.MM.DD`
+
+| Version | Date | Description |
+|---|---|---|
+| 2026.05.22 | 2026-05-22 | Initial release — full hardware scan with health scores |
+
+Check your version:
 
 ```bash
-# Clone
+./devicescanner --version
+# DeviceScanner 2026.05.22 (commit: abc1234, built: 2026-05-22T12:00:00Z)
+```
+
+## Installation
+
+### Download Pre-built Binary (Linux)
+
+1. Go to [Releases](https://github.com/ninjaasok/DeviceScanner/releases)
+2. Download the latest `devicescanner-linux-amd64` binary
+3. Make it executable and run:
+
+```bash
+chmod +x devicescanner-linux-amd64
+sudo ./devicescanner-linux-amd64 --cli
+```
+
+### Build from Source
+
+**Prerequisites:** [Go 1.26+](https://go.dev/dl/)
+
+```bash
+# Clone the repository
 git clone https://github.com/ninjaasok/DeviceScanner.git
 cd DeviceScanner
 
-# Build
-go build -o devicescanner ./cmd/devicescanner/
+# Build (version is auto-detected from current date)
+make build
 
-# Run (some data requires root)
+# Or build with a specific version
+make build VERSION=2026.05.22
+
+# Run
+sudo ./devicescanner --cli
+```
+
+### Other Make Targets
+
+```bash
+make run          # Build and run in one step
+make test         # Run all tests
+make lint         # Run linter
+make clean        # Remove built binary
+```
+
+## Usage
+
+```bash
+# Full hardware scan (human-readable)
 sudo ./devicescanner --cli
 
-# JSON output
+# Full hardware scan (JSON)
 sudo ./devicescanner --json
+
+# Print version
+./devicescanner --version
 ```
+
+**Note:** `sudo` is required to access serial numbers, SMART health data, and some DMI fields. Without sudo, the scanner still works but shows "permission denied" for protected fields.
 
 ## Requirements
 
-- **Go 1.26+**
 - **Linux** (uses `/sys`, `/dev`, `ioctl` — no external binaries needed)
 - **Root/sudo** — required for serial numbers, SMART data, and some DMI fields. Without sudo, the scanner still works but shows "permission denied" for protected fields.
 
