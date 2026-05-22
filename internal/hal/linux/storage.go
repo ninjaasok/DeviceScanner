@@ -20,7 +20,7 @@ var nvmeNameRegex = regexp.MustCompile(`^nvme\d+`)
 var virtualDiskRegex = regexp.MustCompile(`^(loop\d+|zram\d+|ram\d+|sr\d+|fd\d+)$`)
 
 // CollectStorage gathers storage information using ghw Block API as primary
-// with smartctl supplement for S.M.A.R.T. data.
+// with smart.go library supplement for S.M.A.R.T. data.
 func (l *LinuxCollector) CollectStorage() (model.StorageInfo, error) {
 	info := model.StorageInfo{
 		Disks: []model.DiskInfo{},
@@ -67,7 +67,7 @@ func (l *LinuxCollector) collectDiskInfo(disk *ghw.Disk) model.DiskInfo {
 		info.Model = "Unknown"
 	}
 
-	// SerialNumber - try ghw first, then smartctl fallback
+	// SerialNumber - try ghw first, then SMART fallback
 	info.SerialNumber = l.collectDiskSerialNumber(disk)
 
 	// StorageType - use ghw DriveType with NVMe name prefix detection
@@ -80,8 +80,8 @@ func (l *LinuxCollector) collectDiskInfo(disk *ghw.Disk) model.DiskInfo {
 	// Controller - derived from type
 	info.Controller = l.controllerFromType(info.Type)
 
-	// S.M.A.R.T. data via smartctl
-	info.SmartStatus, info.PowerOnHours, info.Temperature = l.collectSMART(disk.Name, info.Type)
+	// S.M.A.R.T. data via smart.go (pure Go, no external binary)
+	info.SmartStatus, info.PowerOnHours, info.Temperature, info.HealthScore = l.collectSMART(disk.Name, info.Type)
 
 	return info
 }
@@ -138,32 +138,17 @@ func (l *LinuxCollector) controllerFromType(st model.StorageType) string {
 	}
 }
 
-// collectDiskSerialNumber tries ghw disk serial first, then smartctl -i fallback.
+// collectDiskSerialNumber tries ghw disk serial first, then SMART library fallback.
 func (l *LinuxCollector) collectDiskSerialNumber(disk *ghw.Disk) model.Field[string] {
-	// Try ghw serial first
 	if disk.SerialNumber != "" && disk.SerialNumber != "Unknown" && disk.SerialNumber != "Default string" && disk.SerialNumber != "unknown" {
 		return model.Field[string]{Value: disk.SerialNumber, Status: model.Available}
 	}
 
-	// Try smartctl -i for serial number
-	if l.options.SmartctlPath != "" {
-		serial, status := l.getSerialFromSmartctl(disk.Name, isNVMeDisk(disk.Name))
-		if status != model.Unavailable {
-			return model.Field[string]{Value: serial, Status: status}
-		}
+	serialField := l.collectSMARTSerial(disk.Name)
+	if serialField.Status == model.Available && serialField.Value != "" {
+		return serialField
 	}
 
-	// If ghw serial was empty but not invalid, try one more time with smartctl
-	if disk.SerialNumber == "" || disk.SerialNumber == "Unknown" || disk.SerialNumber == "unknown" || disk.SerialNumber == "Default string" {
-		if l.options.SmartctlPath != "" {
-			serial, status := l.getSerialFromSmartctl(disk.Name, isNVMeDisk(disk.Name))
-			if status == model.Available && serial != "" {
-				return model.Field[string]{Value: serial, Status: status}
-			}
-		}
-	}
-
-	// Unable to determine - mark as unavailable (not permission denied since we tried)
 	if disk.SerialNumber == "Unknown" || disk.SerialNumber == "Default string" || disk.SerialNumber == "unknown" {
 		return model.Field[string]{Value: "", Status: model.Unavailable}
 	}

@@ -21,9 +21,6 @@ func TestNewCollectorDefaults(t *testing.T) {
 		t.Fatalf("NewCollector() error = %v", err)
 	}
 
-	if collector.options.SmartctlPath != "smartctl" {
-		t.Errorf("SmartctlPath = %q, want %q", collector.options.SmartctlPath, "smartctl")
-	}
 	if collector.options.XrandrPath != "xrandr" {
 		t.Errorf("XrandrPath = %q, want %q", collector.options.XrandrPath, "xrandr")
 	}
@@ -37,7 +34,6 @@ func TestNewCollectorDefaults(t *testing.T) {
 
 func TestNewCollectorCustomOptions(t *testing.T) {
 	collector, err := NewCollector(
-		hal.WithSmartctlPath("/usr/sbin/smartctl"),
 		hal.WithDmidecodePath("/usr/bin/dmidecode"),
 		hal.WithScanTimeout(30*time.Second),
 	)
@@ -45,9 +41,6 @@ func TestNewCollectorCustomOptions(t *testing.T) {
 		t.Fatalf("NewCollector() error = %v", err)
 	}
 
-	if collector.options.SmartctlPath != "/usr/sbin/smartctl" {
-		t.Errorf("SmartctlPath = %q, want %q", collector.options.SmartctlPath, "/usr/sbin/smartctl")
-	}
 	if collector.options.DmidecodePath != "/usr/bin/dmidecode" {
 		t.Errorf("DmidecodePath = %q, want %q", collector.options.DmidecodePath, "/usr/bin/dmidecode")
 	}
@@ -207,9 +200,7 @@ func TestEnsureGhwLazyInit(t *testing.T) {
 
 // Skip file existence tests for paths that may not exist on all systems
 func TestCollectorWithNonexistentPaths(t *testing.T) {
-	// Should still create collector even if some paths don't exist
 	collector, err := NewCollector(
-		hal.WithSmartctlPath("/usr/bin/smartctl"),
 		hal.WithDmidecodePath("/usr/bin/dmidecode"),
 	)
 	if err != nil {
@@ -547,67 +538,6 @@ func TestNVMeByNamePrefix(t *testing.T) {
 	}
 }
 
-func TestParseSmartctlJSON(t *testing.T) {
-	tests := []struct {
-		name          string
-		json          string
-		wantSmartOK   bool
-		wantHours     uint64
-		wantTemp      float64
-	}{
-		{
-			name:          "healthy nvme",
-			json:          `{"smart_status":{"passed":true},"power_on_time":{"hours":12345},"temperature":{"current":42}}`,
-			wantSmartOK:   true,
-			wantHours:     12345,
-			wantTemp:      42.0,
-		},
-		{
-			name:          "degraded",
-			json:          `{"smart_status":{"passed":false,"value":"Failed"},"power_on_time":{"hours":50000},"temperature":{"current":65}}`,
-			wantSmartOK:   false,
-			wantHours:     50000,
-			wantTemp:      65.0,
-		},
-		{
-			name:          "malformed json",
-			json:          `{invalid}`,
-			wantSmartOK:   false,
-			wantHours:     0,
-			wantTemp:      0.0,
-		},
-		{
-			name:          "empty json",
-			json:          `{}`,
-			wantSmartOK:   false,
-			wantHours:     0,
-			wantTemp:      0.0,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			status, hours, temp := parseSmartctlOutputTest(tt.json)
-			isOK := status.Value == "OK"
-			if isOK != tt.wantSmartOK {
-				t.Errorf("SmartStatus = %q (ok=%v), want ok=%v", status.Value, isOK, tt.wantSmartOK)
-			}
-			if hours.Value != tt.wantHours {
-				t.Errorf("PowerOnHours = %d, want %d", hours.Value, tt.wantHours)
-			}
-			if temp.Value != tt.wantTemp {
-				t.Errorf("Temperature = %f, want %f", temp.Value, tt.wantTemp)
-			}
-		})
-	}
-}
-
-// parseSmartctlOutputTest calls the unexported parseSmartctlOutput method.
-func parseSmartctlOutputTest(json string) (model.Field[string], model.Field[uint64], model.Field[float64]) {
-	collector := &LinuxCollector{}
-	return collector.parseSmartctlOutput(json)
-}
-
 func TestIsRotational(t *testing.T) {
 	// Test on real system - should work on most Linux systems
 	collector := &LinuxCollector{}
@@ -799,16 +729,6 @@ func TestDisplayHeadlessDetection(t *testing.T) {
 		t.Logf("Display detected via /sys/class/drm (headless-safe): %s", display.Resolution.Value)
 	} else {
 		t.Logf("No display detected (truly headless system)")
-	}
-}
-
-func TestIsSmartctlAvailable(t *testing.T) {
-	collector := &LinuxCollector{}
-
-	// With empty path, should return false
-	collector.options.SmartctlPath = ""
-	if collector.isSmartctlAvailable() {
-		t.Error("isSmartctlAvailable() = true with empty path, want false")
 	}
 }
 

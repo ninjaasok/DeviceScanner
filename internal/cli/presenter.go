@@ -32,6 +32,8 @@ func (p *Presenter) Present() {
 	p.printMemory()
 	p.printStorage()
 	p.printGPU()
+	p.printBattery()
+	p.printNetwork()
 	p.printFooter()
 }
 
@@ -119,6 +121,7 @@ func (p *Presenter) printStorage() {
 			p.printIndentedField("Capacity", disk.CapacityHuman)
 			p.printIndentedField("Controller", disk.Controller)
 			p.printIndentedField("Serial Number", p.formatSerialNumber(disk.SerialNumber))
+			p.printIndentedField("Health Score", p.formatHealthScore(disk.HealthScore))
 			p.printIndentedField("SMART Status", p.formatSmartStatus(disk.SmartStatus))
 			if disk.PowerOnHours.Status == model.Available {
 				p.printIndentedField("Power On Hours", fmt.Sprintf("%d", disk.PowerOnHours.Value))
@@ -150,10 +153,71 @@ func (p *Presenter) printGPU() {
 	}
 
 	fmt.Println("  Display:")
-	p.printIndentedField("Resolution", p.formatDisplayField(gpu.Display.Resolution))
-	p.printIndentedField("Refresh Rate", p.formatRefreshRate(gpu.Display.RefreshRate))
-	p.printIndentedField("Panel Type", p.formatDisplayField(gpu.Display.PanelType))
+	p.printIndentedField("Max Resolution", p.formatDisplayField(gpu.Display.Resolution))
+	if gpu.Display.RefreshRate.Status == model.Available {
+		p.printIndentedField("Refresh Rate", p.formatRefreshRate(gpu.Display.RefreshRate))
+	}
 	fmt.Println()
+}
+
+func (p *Presenter) printBattery() {
+	bat := p.report.Battery
+
+	if len(bat.Batteries) == 0 {
+		return
+	}
+
+	fmt.Println("┌─────────────────────────────────────────────────────────┐")
+	fmt.Println("│ BATTERY                                                  │")
+	fmt.Println("└─────────────────────────────────────────────────────────┘")
+
+	for i, battery := range bat.Batteries {
+		if len(bat.Batteries) > 1 {
+			fmt.Printf("  Battery %d: %s\n", i+1, battery.Name)
+		}
+
+		p.printIndentedField("Manufacturer", battery.Manufacturer)
+		p.printIndentedField("Model", battery.Model)
+		p.printIndentedField("Technology", battery.Technology)
+		p.printIndentedField("Design Capacity", fmt.Sprintf("%.1f Wh", float64(battery.DesignCapacity.Value)/1000000))
+
+		if battery.CycleCount.Status == model.Available {
+			p.printIndentedField("Cycle Count", fmt.Sprintf("%d", battery.CycleCount.Value))
+		}
+
+		p.printIndentedField("Health Score", p.formatHealthScore(battery.HealthScore))
+
+		fmt.Println()
+	}
+}
+
+func (p *Presenter) printNetwork() {
+	net := p.report.Network
+
+	if len(net.Devices) == 0 {
+		return
+	}
+
+	fmt.Println("┌─────────────────────────────────────────────────────────┐")
+	fmt.Println("│ NETWORK                                                  │")
+	fmt.Println("└─────────────────────────────────────────────────────────┘")
+
+	for _, dev := range net.Devices {
+		label := string(dev.Type)
+		if dev.Vendor != "" && dev.Model != "" {
+			fmt.Printf("  %s: %s %s\n", label, dev.Vendor, dev.Model)
+		} else if dev.Model != "" {
+			fmt.Printf("  %s: %s\n", label, dev.Model)
+		} else {
+			fmt.Printf("  %s\n", label)
+		}
+
+		if dev.Standard.Status == model.Available {
+			p.printIndentedField("Standard", dev.Standard.Value)
+		}
+
+		fmt.Println()
+	}
 }
 
 func (p *Presenter) printFooter() {
@@ -202,6 +266,29 @@ func (p *Presenter) formatSerialNumber(field model.Field[string]) string {
 		return field.Value
 	case model.PermissionDenied:
 		return "(permission denied - run with sudo)"
+	case model.Unavailable:
+		return "(unavailable)"
+	default:
+		return "(unknown)"
+	}
+}
+
+func (p *Presenter) formatHealthScore(field model.Field[uint8]) string {
+	switch field.Status {
+	case model.Available:
+		labels := map[uint8]string{
+			5: "5/5 (Excellent)",
+			4: "4/5 (Good)",
+			3: "3/5 (Fair)",
+			2: "2/5 (Poor)",
+			1: "1/5 (Failing)",
+		}
+		if label, ok := labels[field.Value]; ok {
+			return label
+		}
+		return fmt.Sprintf("%d/5", field.Value)
+	case model.PermissionDenied:
+		return "(run with sudo for health data)"
 	case model.Unavailable:
 		return "(unavailable)"
 	default:

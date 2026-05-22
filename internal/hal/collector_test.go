@@ -82,6 +82,36 @@ func (m *MockCollector) CollectGPU() (model.GPUInfo, error) {
 	}, nil
 }
 
+func (m *MockCollector) CollectBattery() (model.BatteryInfo, error) {
+	return model.BatteryInfo{
+		Batteries: []model.BatteryDevice{
+			{
+				Name:           "BAT0",
+				Manufacturer:   "TestBattery",
+				Technology:     "Li-ion",
+				DesignCapacity: model.Field[uint64]{Value: 50000000, Status: model.Available},
+				CycleCount:     model.Field[uint32]{Value: 150, Status: model.Available},
+				HealthScore:    model.Field[uint8]{Value: 4, Status: model.Available},
+			},
+		},
+	}, nil
+}
+
+func (m *MockCollector) CollectNetwork() (model.NetworkInfo, error) {
+	return model.NetworkInfo{
+		Devices: []model.NetworkDevice{
+			{
+				Name:     "eth0",
+				Type:     model.NetEthernet,
+				Vendor:   "Intel Corporation",
+				Model:    "I219-V",
+				Standard: model.Field[string]{Value: "1 Gbps", Status: model.Available},
+				Driver:   "e1000e",
+			},
+		},
+	}, nil
+}
+
 var _ HardwareCollector = (*MockCollector)(nil)
 
 func collectAll(h HardwareCollector) (model.SystemReport, error) {
@@ -117,9 +147,6 @@ func collectAll(h HardwareCollector) (model.SystemReport, error) {
 
 func TestCollectorOptionsDefaults(t *testing.T) {
 	opts := DefaultCollectorOptions()
-	if opts.SmartctlPath != "smartctl" {
-		t.Errorf("SmartctlPath = %q, want %q", opts.SmartctlPath, "smartctl")
-	}
 	if opts.XrandrPath != "xrandr" {
 		t.Errorf("XrandrPath = %q, want %q", opts.XrandrPath, "xrandr")
 	}
@@ -133,9 +160,9 @@ func TestCollectorOptionsDefaults(t *testing.T) {
 
 func TestFunctionalOptions(t *testing.T) {
 	opts := DefaultCollectorOptions()
-	WithSmartctlPath("/usr/sbin/smartctl")(&opts)
-	if opts.SmartctlPath != "/usr/sbin/smartctl" {
-		t.Errorf("SmartctlPath = %q, want %q", opts.SmartctlPath, "/usr/sbin/smartctl")
+	WithDmidecodePath("/usr/bin/dmidecode")(&opts)
+	if opts.DmidecodePath != "/usr/bin/dmidecode" {
+		t.Errorf("DmidecodePath = %q, want %q", opts.DmidecodePath, "/usr/bin/dmidecode")
 	}
 }
 

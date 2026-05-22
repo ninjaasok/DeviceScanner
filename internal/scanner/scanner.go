@@ -82,6 +82,24 @@ func (s *Scanner) Scan() *model.SystemReport {
 		report.GPU = gpu
 	}
 
+	// Collect battery info
+	battery, err := s.collector.CollectBattery()
+	if err != nil {
+		log.Printf("WARN: battery info collection failed: %v", err)
+		report.ScanErrors = append(report.ScanErrors, fmt.Sprintf("battery: %v", err))
+	} else {
+		report.Battery = battery
+	}
+
+	// Collect network info
+	network, err := s.collector.CollectNetwork()
+	if err != nil {
+		log.Printf("WARN: network info collection failed: %v", err)
+		report.ScanErrors = append(report.ScanErrors, fmt.Sprintf("network: %v", err))
+	} else {
+		report.Network = network
+	}
+
 	return report
 }
 

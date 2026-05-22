@@ -12,10 +12,11 @@ type HardwareCollector interface {
 	CollectMemory() (model.MemoryInfo, error)
 	CollectStorage() (model.StorageInfo, error)
 	CollectGPU() (model.GPUInfo, error)
+	CollectBattery() (model.BatteryInfo, error)
+	CollectNetwork() (model.NetworkInfo, error)
 }
 
 type CollectorOptions struct {
-	SmartctlPath  string
 	XrandrPath    string
 	DmidecodePath string
 	ScanTimeout   time.Duration
@@ -25,16 +26,9 @@ type CollectorOption func(*CollectorOptions)
 
 func DefaultCollectorOptions() CollectorOptions {
 	return CollectorOptions{
-		SmartctlPath:  "smartctl",
 		XrandrPath:    "xrandr",
 		DmidecodePath: "dmidecode",
 		ScanTimeout:   10 * time.Second,
-	}
-}
-
-func WithSmartctlPath(path string) CollectorOption {
-	return func(o *CollectorOptions) {
-		o.SmartctlPath = path
 	}
 }
 

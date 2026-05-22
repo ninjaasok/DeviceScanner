@@ -12,17 +12,21 @@ import (
 
 // mockCollector is a mock HardwareCollector for testing.
 type mockCollector struct {
-	systemErr  error
-	cpuErr     error
-	memoryErr  error
-	storageErr error
-	gpuErr     error
+	systemErr   error
+	cpuErr      error
+	memoryErr   error
+	storageErr  error
+	gpuErr      error
+	batteryErr  error
+	networkErr  error
 
 	system  model.SystemInfo
 	cpu     model.CPUInfo
 	memory  model.MemoryInfo
 	storage model.StorageInfo
 	gpu     model.GPUInfo
+	battery model.BatteryInfo
+	network model.NetworkInfo
 }
 
 func (m *mockCollector) CollectSystem() (model.SystemInfo, error) {
@@ -43,6 +47,14 @@ func (m *mockCollector) CollectStorage() (model.StorageInfo, error) {
 
 func (m *mockCollector) CollectGPU() (model.GPUInfo, error) {
 	return m.gpu, m.gpuErr
+}
+
+func (m *mockCollector) CollectBattery() (model.BatteryInfo, error) {
+	return m.battery, m.batteryErr
+}
+
+func (m *mockCollector) CollectNetwork() (model.NetworkInfo, error) {
+	return m.network, m.networkErr
 }
 
 // failingCollector is a HardwareCollector that fails on all collections.
@@ -66,6 +78,14 @@ func (f *failingCollector) CollectStorage() (model.StorageInfo, error) {
 
 func (f *failingCollector) CollectGPU() (model.GPUInfo, error) {
 	return model.GPUInfo{}, errors.New("gpu collection failed")
+}
+
+func (f *failingCollector) CollectBattery() (model.BatteryInfo, error) {
+	return model.BatteryInfo{}, errors.New("battery collection failed")
+}
+
+func (f *failingCollector) CollectNetwork() (model.NetworkInfo, error) {
+	return model.NetworkInfo{}, errors.New("network collection failed")
 }
 
 func TestNew(t *testing.T) {
@@ -187,9 +207,9 @@ func TestScan(t *testing.T) {
 		s := New(fc)
 		report := s.Scan()
 
-		// All 5 collection methods failed
-		if len(report.ScanErrors) != 5 {
-			t.Errorf("expected 5 scan errors, got %d: %v", len(report.ScanErrors), report.ScanErrors)
+		// All 7 collection methods failed
+		if len(report.ScanErrors) != 7 {
+			t.Errorf("expected 7 scan errors, got %d: %v", len(report.ScanErrors), report.ScanErrors)
 		}
 
 		// All fields should be zero values
@@ -273,8 +293,8 @@ func TestScanJSON(t *testing.T) {
 		}
 
 		// Should still have errors recorded
-		if len(report.ScanErrors) != 5 {
-			t.Errorf("expected 5 scan errors in JSON, got %d", len(report.ScanErrors))
+		if len(report.ScanErrors) != 7 {
+			t.Errorf("expected 7 scan errors in JSON, got %d", len(report.ScanErrors))
 		}
 	})
 }

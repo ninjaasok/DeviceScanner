@@ -4,3 +4,4 @@ devicescanner
 .idea/
 .vscode/
 *.swp
+scan-output.txt

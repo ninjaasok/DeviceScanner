@@ -32,21 +32,10 @@ var _ hal.HardwareCollector = (*LinuxCollector)(nil)
 
 // NewCollector creates a new LinuxCollector with the given options.
 // If no options are provided, defaults are used.
-// Binary paths (smartctl, xrandr, dmidecode) are validated - warnings are logged
-// if not found, but this does not cause construction to fail.
 func NewCollector(opts ...hal.CollectorOption) (*LinuxCollector, error) {
 	options := hal.DefaultCollectorOptions()
 	for _, opt := range opts {
 		opt(&options)
-	}
-
-	// Validate binary paths exist (warnings only, not errors)
-	if options.SmartctlPath != "" {
-		if _, err := os.Stat(options.SmartctlPath); err != nil && !errors.Is(err, os.ErrNotExist) {
-			// Can happen if path is explicitly set but doesn't exist
-		} else if err != nil {
-			// Don't fail - just note it's not found for feature detection later
-		}
 	}
 
 	// Validate dmidecode path if provided

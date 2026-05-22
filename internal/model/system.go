@@ -19,6 +19,8 @@ type SystemReport struct {
 	Memory       MemoryInfo   `json:"memory"`
 	Storage      StorageInfo  `json:"storage"`
 	GPU          GPUInfo      `json:"gpu"`
+	Battery      BatteryInfo  `json:"battery"`
+	Network      NetworkInfo  `json:"network"`
 	ScanTimestamp time.Time  `json:"scan_timestamp"`
 	ScanErrors   []string     `json:"scan_errors,omitempty"`
 }

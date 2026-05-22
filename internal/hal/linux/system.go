@@ -2,6 +2,7 @@ package linux
 
 import (
 	"context"
+	"strings"
 
 	"github.com/user/devicescanner/internal/model"
 )
@@ -25,7 +26,7 @@ func (l *LinuxCollector) CollectSystem() (model.SystemInfo, error) {
 					result.Manufacturer = host.Product.Vendor
 				}
 				if host.Product.Name != "" {
-					result.ModelName = host.Product.Name
+					result.ModelName = stripManufacturerPrefix(host.Product.Vendor, host.Product.Name)
 				}
 				if host.Product.SKU != "" {
 					result.ProductSKU = host.Product.SKU
@@ -150,4 +151,23 @@ func translateChassisType(code string) string {
 		return name
 	}
 	return code
+}
+
+func stripManufacturerPrefix(manufacturer, model string) string {
+	if manufacturer == "" || model == "" {
+		return model
+	}
+
+	trimmed := strings.TrimPrefix(model, manufacturer+" ")
+	if trimmed != model {
+		return trimmed
+	}
+
+	lowerManu := strings.ToLower(manufacturer)
+	lowerModel := strings.ToLower(model)
+	if strings.HasPrefix(lowerModel, lowerManu+" ") {
+		return model[len(manufacturer)+1:]
+	}
+
+	return model
 }
